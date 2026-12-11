@@ -124,3 +124,24 @@ export function normalizePriorityLevel(priority: string): number {
   }
   return 2
 }
+
+// 加载优先级清单的试跑额度判定提示：现有清单本身没有字节额度概念，
+// 需到「发布试跑」模块按素材字节额度验证候选发布。
+export const TRIAL_QUOTA_HINT = '加载优先级清单尚无试跑额度判定，候选发布需到发布试跑模块按素材字节额度（限速试跑提前取得上限 8192 字节）验证'
+
+// 检测获取次序相同的冲突优先次序：同一次发布里两个资源被排到同一次序。
+export function detectOrderConflicts(rows: EntryRow[]): { order: number; resources: string[] }[] {
+  const map = new Map<number, string[]>()
+  for (const row of rows) {
+    const order = Number(row['获取次序'])
+    if (isNaN(order) || order < 1) continue
+    const path = String(row['资源路径'] ?? '')
+    const bucket = map.get(order) ?? []
+    bucket.push(path)
+    map.set(order, bucket)
+  }
+  return Array.from(map.entries())
+    .filter(([, resources]) => resources.length > 1)
+    .map(([order, resources]) => ({ order, resources }))
+    .sort((a, b) => a.order - b.order)
+}

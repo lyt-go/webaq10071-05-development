@@ -73,6 +73,7 @@ const navItems = [
   { label: "慢资源", path: "/slow" },
   { label: "加载优先级", path: "/priority" },
   { label: "阻塞清单", path: "/block" },
+  { label: "发布试跑", path: "/trial" },
   { label: "渲染阶段", path: "/render" },
   { label: "内存回收", path: "/gc" },
   { label: "事件处理", path: "/event" },

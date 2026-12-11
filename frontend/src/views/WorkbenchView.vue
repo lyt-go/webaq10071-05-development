@@ -38,6 +38,18 @@
       </span>
     </p>
 
+    <div v-if="meta.key === 'priority'" class="tr-summary" style="padding: 12px 16px; border-radius: 10px; margin-bottom: 12px;" data-testid="priority-trial-hint">
+      <p style="margin: 0 0 6px; font-size: 13px;">
+        {{ quotaHint }}
+        <RouterLink class="link" to="/trial" data-testid="goto-trial">前往发布试跑做额度判定 →</RouterLink>
+      </p>
+      <ul v-if="orderConflicts.length" style="margin: 0; padding-left: 18px; font-size: 13px;">
+        <li v-for="conflict in orderConflicts" :key="conflict.order" :data-testid="`order-conflict-${conflict.order}`">
+          获取次序 {{ conflict.order }} 同时被 {{ conflict.resources.join('、') }} 占用，同一次发布资源优先次序冲突
+        </li>
+      </ul>
+    </div>
+
     <div v-if="domainStatsText" class="tr-summary" style="padding: 12px 16px; border-radius: 8px; margin-bottom: 12px;">
       <p style="margin: 0; font-size: 13px;">{{ domainStatsText }}</p>
     </div>
@@ -122,6 +134,7 @@ import {
 } from '@/api/local-service'
 import type { EntryRow } from '@/data/types'
 import { domainFor } from '@/domain'
+import { TRIAL_QUOTA_HINT, detectOrderConflicts } from '@/domain/priority'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)
@@ -204,6 +217,12 @@ const statusSummary = computed(() =>
     status,
     count: rows.value.filter((row) => String(row.status) === status).length,
   })),
+)
+
+const quotaHint = computed(() => (meta.key === 'priority' ? TRIAL_QUOTA_HINT : ''))
+
+const orderConflicts = computed(() =>
+  meta.key === 'priority' ? detectOrderConflicts(rows.value) : [],
 )
 
 function resetFilters() {

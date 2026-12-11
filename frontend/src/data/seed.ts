@@ -254,6 +254,16 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "资源路径": "/assets/analytics.js", "请求优先级": "Lowest", "获取次序": "8",
       "登记编号": "PRIO-0004", "负责人": "王鹏", "生效版本": "v2.4.0", "附注": "分析脚本最低优先级正确"
     },
+    {
+      "id": 5, "status": "待确认", "pending": true, "abnormal": true,
+      "资源路径": "/assets/article-hero.jpg", "请求优先级": "High", "获取次序": "3",
+      "登记编号": "PRIO-0005", "负责人": "李敏", "生效版本": "v2.4.0", "附注": "普通图与阅读样式获取次序同为3，存在冲突"
+    },
+    {
+      "id": 6, "status": "待确认", "pending": true, "abnormal": true,
+      "资源路径": "/assets/reading-mode.css", "请求优先级": "Highest", "获取次序": "3",
+      "登记编号": "PRIO-0006", "负责人": "李敏", "生效版本": "v2.4.0", "附注": "阅读样式与普通图获取次序同为3，存在冲突"
+    },
   ],
   "block": [
     {
@@ -275,6 +285,11 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "id": 4, "status": "草稿", "pending": true, "abnormal": false,
       "阻塞资源": "/assets/lazy-module.js", "阻塞类型": "Parser-blocking", "阻塞时长": "250",
       "登记编号": "BLOC-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "懒加载模块解析阻塞"
+    },
+    {
+      "id": 5, "status": "已确认", "pending": false, "abnormal": true,
+      "阻塞资源": "/assets/reading-mode.css", "阻塞类型": "Style-blocking", "阻塞时长": "1200",
+      "登记编号": "BLOC-0005", "负责人": "李敏", "生效版本": "v2.4.0", "附注": "阅读样式在阅读入口的原等待证据，入口变更后仍须保持"
     },
   ],
   "render": [
@@ -412,6 +427,43 @@ export const SEED_ROWS: Record<string, EntryRow[]> = {
       "id": 4, "status": "草稿", "pending": true, "abnormal": false,
       "报告格式": "Excel", "覆盖日期": "2026-09-03", "生成时刻": "2026-09-03T14:00:00",
       "登记编号": "EXPO-0004", "负责人": "陈晓", "生效版本": "v2.4.0", "附注": "季度报告草稿"
+    },
+  ],
+  "trial": [
+    {
+      "id": 1, "status": "已复核归档", "pending": false, "abnormal": false,
+      "试跑编号": "TRIAL-0001", "候选发布": "阅读入口排版优化 v2.4.0",
+      "提前传输额度": "8192", "实际提前额度": "6144", "入口指向": "阅读模式页",
+      "冲突次序": "同一次发布试跑中 普通图、阅读样式 的获取次序均为 3，优先次序冲突",
+      "等待改善": "750",
+      "复核结论": "实际提前 6144/8192 字节；普通图动用提前传输额度，阅读样式未占用提前额度、进入后才等待；阅读样式原阻塞 1200ms → 实测 450ms，等待改善 750ms；阻塞清单原等待证据保持不变",
+      "登记编号": "TRIAL-0001", "负责人": "王鹏", "生效版本": "v2.4.0",
+      "附注": "普通图开始传输后转换到阅读入口；阅读样式在真正办理时已正常取得",
+      "素材明细": JSON.stringify([
+        { name: "普通图", path: "/assets/article-hero.jpg", kind: "普通图", bytes: 6144, priority: "High", order: 3, early: true, waitedAfterEntry: false, status: "提前传输", waitMs: 0, note: "生产浏览器实测普通图 6144 字节" },
+        { name: "阅读样式", path: "/assets/reading-mode.css", kind: "阅读样式", bytes: 5120, priority: "Highest", order: 3, early: false, waitedAfterEntry: true, status: "正式取得", waitMs: 450, note: "生产浏览器实测阅读样式 5120 字节；进入阅读入口后才等待，真正办理时正常取得" },
+      ]),
+      "生产资源请求记录": JSON.stringify([
+        { path: "/assets/article-hero.jpg", kind: "普通图", bytes: 6144, phase: "提前传输", early: true, waitedAfterEntry: false, waitMs: 0, status: "提前传输", blockEvidenceMs: null },
+        { path: "/assets/reading-mode.css", kind: "阅读样式", bytes: 5120, phase: "进入后取得", early: false, waitedAfterEntry: true, waitMs: 450, status: "正式取得", blockEvidenceMs: 1200 },
+      ]),
+      "入口变更记录": JSON.stringify([
+        { from: "文章落地页", to: "阅读模式页", at: "2026-09-04T10:20:00.000Z", reason: "同一次试跑出现获取次序冲突，值班人转到真正需要阅读样式的入口" },
+      ]),
+    },
+    {
+      "id": 2, "status": "候选待跑", "pending": true, "abnormal": false,
+      "试跑编号": "TRIAL-0002", "候选发布": "阅读入口排版优化 v2.4.1",
+      "提前传输额度": "8192", "实际提前额度": "0", "入口指向": "文章落地页",
+      "冲突次序": "", "等待改善": "", "复核结论": "",
+      "登记编号": "TRIAL-0002", "负责人": "值班人", "生效版本": "v2.4.1",
+      "附注": "候选计划提前传输 6144 字节（仅普通图），素材合计 11264 字节，等待启动时做额度判定",
+      "素材明细": JSON.stringify([
+        { name: "普通图", path: "/assets/article-hero.jpg", kind: "普通图", bytes: 6144, priority: "High", order: 3, early: true, waitedAfterEntry: false, status: "候选未取", waitMs: 0, note: "生产浏览器实测普通图 6144 字节" },
+        { name: "阅读样式", path: "/assets/reading-mode.css", kind: "阅读样式", bytes: 5120, priority: "Highest", order: 3, early: false, waitedAfterEntry: false, status: "候选未取", waitMs: 0, note: "生产浏览器实测阅读样式 5120 字节" },
+      ]),
+      "生产资源请求记录": "[]",
+      "入口变更记录": "[]",
     },
   ],
 }

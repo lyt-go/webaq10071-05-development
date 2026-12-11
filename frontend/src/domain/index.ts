@@ -16,6 +16,7 @@ import * as event from './event'
 import * as summary from './summary'
 import * as threshold from './threshold'
 import * as exportModule from './export'
+import * as trial from './trial'
 
 const DOMAINS = {
   timeline,
@@ -36,6 +37,7 @@ const DOMAINS = {
   summary,
   threshold,
   export: exportModule,
+  trial,
 }
 
 export function domainFor(key: string) {
